@@ -1,445 +1,143 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Financial Dashboard (Google Sheets)</title>
-    
-    <!-- ใช้ Tailwind CSS สำหรับความสวยงาม -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- ใช้ Chart.js สำหรับวาดกราฟ -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- ใช้ PapaParse สำหรับแปลงข้อมูล CSV จาก Google Sheet -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    
-    <!-- ใช้ไอคอน -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
-        .hidden { display: none !important; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#e8f7ff" />
+<title>คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap');
+:root{
+ --sky:#72c8f2;--sky-deep:#269bd6;--sky-soft:#e9f7ff;--sky-pale:#f4fbff;
+ --pink:#f3a9c0;--pink-deep:#df7f9f;--pink-soft:#fff0f5;
+ --ink:#25415b;--muted:#7891a5;--line:#e4eef5;--white:#fff;
+ --green:#39a987;--green-soft:#e9f8f2;--orange:#e6a044;--orange-soft:#fff6e8;
+ --red:#d86d7c;--red-soft:#fff0f1;--shadow:0 12px 30px rgba(55,119,157,.09);
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'IBM Plex Sans Thai',Tahoma,sans-serif;color:var(--ink);background:#f7fbfe}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh;overflow:hidden}
+.sidebar{width:252px;flex:0 0 252px;background:rgba(255,255,255,.92);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;z-index:20;position:relative}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 20px}.brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#8bd8fa,#f6b9cc);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 18px #a8dff3}.brand-title{font-weight:700;font-size:15px;line-height:1.35}.brand-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.nav-label{font-size:10px;letter-spacing:.08em;color:#9bb0c0;padding:12px 12px 7px;font-weight:700}.nav{display:grid;gap:4px}.nav-btn{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#6e879b;padding:11px 12px;border-radius:13px;text-align:left;font-size:13px;transition:.2s;width:100%}.nav-btn .ico{width:22px;text-align:center;font-size:17px}.nav-btn:hover{background:var(--sky-pale);color:var(--sky-deep)}.nav-btn.active{background:linear-gradient(105deg,#e5f6ff,#fff0f5);color:#258fc5;font-weight:700;box-shadow:inset 3px 0 var(--sky-deep)}
+.sidebar-bottom{margin-top:auto;padding:12px 6px 0}.help-card{background:linear-gradient(145deg,#eaf8ff,#fff0f5);border-radius:16px;padding:13px;font-size:11px;color:#6d8799}.help-card strong{display:block;font-size:12px;color:var(--ink);margin-bottom:4px}.profile-mini{display:flex;gap:9px;align-items:center;padding:14px 8px 3px}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#a2ddf5,#f5b7cc);display:grid;place-items:center;color:#fff;font-weight:700}.profile-mini b{display:block;font-size:12px}.profile-mini small{font-size:10px;color:var(--muted)}
+.main{flex:1;min-width:0;position:relative}.topbar{height:72px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:relative;z-index:10}.crumb small{display:block;font-size:10px;color:#9ab0c0}.crumb strong{font-size:17px}.top-actions{display:flex;align-items:center;gap:12px}.search{position:relative}.search input{width:230px;border:1px solid var(--line);background:#f8fcff;border-radius:12px;padding:9px 12px 9px 34px;font-size:12px;outline:none}.search:before{content:'⌕';position:absolute;left:12px;top:5px;color:#8ca6b8;font-size:20px}.icon-btn{height:36px;width:36px;border:1px solid var(--line);background:#fff;border-radius:12px;color:#7190a7;position:relative}.dot{width:6px;height:6px;background:#ee93b0;border-radius:50%;position:absolute;right:8px;top:7px}.user-chip{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.user-chip .avatar{width:32px;height:32px;font-size:12px}
+.sky-strip{height:90px;position:relative;overflow:hidden;background:linear-gradient(100deg,#dff5ff 0%,#edfaff 45%,#fff0f5 100%);border-bottom:1px solid rgba(180,220,238,.45)}.sky-title{position:absolute;left:30px;top:17px;z-index:2}.sky-title .eyebrow{font-size:10px;color:#7ba5bd;letter-spacing:.08em;font-weight:700}.sky-title h1{margin:1px 0 0;font-size:21px;letter-spacing:-.02em}.sky-title p{margin:1px 0 0;color:#7898ac;font-size:11px}.cloud{position:absolute;color:rgba(255,255,255,.94);font-size:54px;text-shadow:0 5px 12px rgba(93,171,209,.12);animation:drift 42s linear infinite;white-space:nowrap}.cloud.c1{top:-10px;left:38%;animation-duration:48s}.cloud.c2{top:23px;left:69%;font-size:38px;animation-duration:56s;animation-delay:-19s}.cloud.c3{top:-22px;left:88%;font-size:70px;animation-duration:65s;animation-delay:-34s}.cloud.c4{top:43px;left:110%;font-size:30px;animation-duration:39s;animation-delay:-13s}@keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+.petal{position:absolute;top:-20px;width:9px;height:13px;background:linear-gradient(140deg,#ffdce8,#e99db8);border-radius:80% 10% 80% 10%;opacity:.72;animation:fall linear infinite;pointer-events:none}@keyframes fall{0%{transform:translate3d(0,-20px,0) rotate(0deg)}50%{transform:translate3d(28px,55px,0) rotate(180deg)}100%{transform:translate3d(-8px,145px,0) rotate(360deg);opacity:0}}
+.content{padding:24px 30px 36px;max-width:1600px;margin:auto;position:relative;z-index:1}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:18px}.page-head h2{font-size:18px;margin:0}.page-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.btn{border:0;border-radius:11px;padding:10px 15px;background:var(--sky-deep);color:white;font-size:12px;font-weight:600;box-shadow:0 6px 14px rgba(38,155,214,.18);transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}.btn.pink{background:var(--pink-deep);box-shadow:0 6px 14px rgba(223,127,159,.18)}.btn.light{background:#fff;color:#63839a;border:1px solid var(--line);box-shadow:none}.btn.green{background:var(--green)}.btn.small{padding:7px 10px;font-size:11px}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.card{background:rgba(255,255,255,.93);border:1px solid #e8f0f5;border-radius:17px;padding:17px;box-shadow:var(--shadow);min-width:0}.stat{display:flex;align-items:flex-start;justify-content:space-between}.stat small{font-size:11px;color:var(--muted)}.stat h3{margin:7px 0 2px;font-size:25px;letter-spacing:-.03em}.stat .delta{font-size:10px;color:var(--green)}.stat-ico{height:39px;width:39px;border-radius:13px;display:grid;place-items:center;font-size:18px;background:var(--sky-soft)}.stat-ico.pink{background:var(--pink-soft)}.stat-ico.green{background:var(--green-soft)}.stat-ico.orange{background:var(--orange-soft)}
+.two-col{grid-template-columns:minmax(0,1.55fr) minmax(260px,.9fr)}.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:10px}.card-title h3{font-size:13px;margin:0}.card-title p{font-size:10px;color:var(--muted);margin:2px 0 0}.muted{color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;font-size:10px;color:#92a8b8;font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line)}td{font-size:11px;padding:11px 10px;border-bottom:1px solid #f0f4f7}tr:last-child td{border-bottom:0}.patient-cell{display:flex;align-items:center;gap:8px}.patient-avatar{height:29px;width:29px;border-radius:10px;background:#e8f6fd;display:grid;place-items:center;color:#62aaca;font-size:11px}.patient-cell b{display:block;font-size:11px}.patient-cell small{display:block;color:var(--muted);font-size:9px}.badge{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:600;background:#f1f6f9;color:#7b92a3}.badge.ok{background:var(--green-soft);color:#359977}.badge.warn{background:var(--orange-soft);color:#c38830}.badge.pink{background:var(--pink-soft);color:#c87392}.badge.blue{background:var(--sky-soft);color:#318fbd}.list{display:grid;gap:10px}.list-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f4f7}.list-row:last-child{border-bottom:0}.time{font-size:10px;color:#7ba1b8;width:43px;flex-shrink:0}.list-row b{font-size:11px;display:block}.list-row small{font-size:9px;color:var(--muted)}.bullet{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 4px var(--sky-soft)}.bullet.p{background:var(--pink);box-shadow:0 0 0 4px var(--pink-soft)}
+.section-note{font-size:10px;color:var(--muted);margin:0 0 14px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:10px;color:#6e879b;font-weight:600}.field input,.field select,.field textarea,.input{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfdff;color:var(--ink);font-size:11px;outline:none}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#93d2ef;box-shadow:0 0 0 3px #e9f7ff}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.form-grid .full{grid-column:1/-1}.inline-form{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.inline-form .field{flex:1;min-width:120px}.vitals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.vital{background:#f6fbfe;border-radius:12px;padding:10px}.vital small{display:block;color:var(--muted);font-size:9px}.vital strong{font-size:16px}.vital em{font-size:9px;color:var(--muted);font-style:normal}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:11px}.toolbar .search-field{min-width:190px;max-width:260px;flex:1}.pill-tabs{display:flex;gap:6px;flex-wrap:wrap}.pill-tabs button{border:1px solid var(--line);border-radius:20px;padding:7px 11px;background:#fff;font-size:10px;color:#7893a6}.pill-tabs button.active{background:var(--sky-soft);border-color:#b9e5f7;color:#218abd;font-weight:700}.stock-bar{height:6px;background:#edf3f6;border-radius:9px;overflow:hidden;margin-top:6px}.stock-bar span{display:block;height:100%;background:#71c5e9;border-radius:9px}.stock-bar.low span{background:#e7a14c}.finance-total{font-size:22px;font-weight:700}.mini-chart{height:116px;display:flex;align-items:end;gap:10px;padding:8px 4px 0}.bar-col{flex:1;display:grid;justify-items:center;gap:5px;height:100%;align-content:end}.bar{width:min(30px,78%);background:linear-gradient(180deg,#97daf5,#4daedc);border-radius:7px 7px 2px 2px;min-height:4px}.bar.exp{background:linear-gradient(180deg,#f7ccdb,#e9a1bb)}.bar-col small{font-size:9px;color:var(--muted)}.split-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:11px}.split-line:last-child{border-bottom:0}.split-line span{color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(28,57,77,.32);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal-backdrop.open{display:flex}.modal{background:white;border-radius:20px;width:min(580px,100%);max-height:92vh;overflow:auto;padding:21px;box-shadow:0 25px 60px rgba(28,57,77,.22)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0;font-size:16px}.close{border:0;background:#f3f8fb;border-radius:10px;width:31px;height:31px;color:#66879e;font-size:18px}.toast{position:fixed;right:22px;bottom:22px;background:#294e68;color:white;border-radius:12px;padding:11px 15px;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;z-index:100;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+.notice{border-radius:13px;padding:12px 14px;background:#fff8ec;border:1px solid #f8e6c7;color:#9b783f;font-size:10px;line-height:1.6}.notice.blue{background:#f0f9ff;border-color:#d8eef9;color:#628ba2}.action-link{border:0;background:transparent;color:#328fbd;font-size:10px;padding:0}.switch{accent-color:#48afd9}.hide{display:none!important}.footer-note{text-align:center;color:#a0b2bf;font-size:9px;margin:22px 0 0}
+.print-only{display:none}
+@media(max-width:1100px){.sidebar{width:78px;flex-basis:78px;padding:14px 9px}.brand{justify-content:center;padding:4px 0 20px}.brand-copy,.nav-label,.nav-btn span.label,.help-card,.profile-mini .profile-copy{display:none}.nav-btn{justify-content:center;padding:12px 8px}.nav-btn .ico{font-size:19px}.profile-mini{justify-content:center;padding-top:12px}.content{padding:21px 20px}.topbar{padding:0 20px}.two-col{grid-template-columns:minmax(0,1.3fr) minmax(240px,.9fr)}}
+@media(max-width:760px){.topbar{height:63px;padding:0 14px}.search{display:none}.user-chip span{display:none}.sky-strip{height:82px}.sky-title{left:17px;top:14px}.sky-title h1{font-size:17px}.content{padding:18px 14px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px;border-radius:15px}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.vitals{grid-template-columns:repeat(3,minmax(0,1fr))}.page-head{align-items:flex-start}.page-head .btn{padding:9px 11px}.stats .stat h3{font-size:22px}}
+@media(max-width:520px){.sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:64px;flex-direction:row;padding:6px 8px;border-right:0;border-top:1px solid var(--line);background:rgba(255,255,255,.96);justify-content:space-around}.brand,.sidebar-bottom,.nav-label{display:none}.nav{display:flex;width:100%;justify-content:space-around;gap:2px}.nav-btn{display:grid;justify-items:center;gap:1px;padding:5px 3px;width:auto;min-width:0;flex:1;border-radius:10px}.nav-btn .ico{font-size:17px;line-height:1.2}.nav-btn span.label{display:block;font-size:8px;white-space:nowrap}.nav-btn.active{box-shadow:inset 0 -2px var(--sky-deep)}.main{padding-bottom:62px}.topbar{padding:0 12px}.crumb strong{font-size:14px}.content{padding:14px 11px 24px}.stats{gap:8px}.stat h3{font-size:20px}.stat-ico{height:32px;width:32px}.page-head{gap:8px}.page-head h2{font-size:16px}.page-head p{font-size:9px}.btn{font-size:10px;padding:9px 10px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.vitals{grid-template-columns:repeat(2,minmax(0,1fr))}.cloud.c1{left:30%}.top-actions{gap:7px}}
+@media print{body *{visibility:hidden!important}.print-only,.print-only *{visibility:visible!important}.print-only{display:block!important;position:absolute;left:0;top:0;width:100%;padding:6mm;color:#111;font-family:Tahoma,sans-serif}.label-sheet{width:75mm;border:1px dashed #aaa;padding:5mm;margin:0 auto}.label-sheet h2{font-size:14pt;margin:0 0 3mm}.label-sheet p{font-size:9pt;margin:1.5mm 0}.label-sheet .drug{font-size:13pt;font-weight:bold;margin:4mm 0}.label-sheet .line{border-top:1px solid #777;margin:3mm 0}}
+</style>
 </head>
-<body class="text-slate-800 p-4 md:p-8">
-
-    <div class="max-w-7xl mx-auto">
-        <!-- Header & Setup -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
-            <h1 class="text-2xl font-bold text-slate-900 mb-2">
-                <i class="fa-solid fa-chart-pie text-blue-600 mr-2"></i> ระบบสรุปรายรับ-รายจ่าย (เชื่อมต่อ Google Sheet)
-            </h1>
-            <p class="text-slate-500 mb-4 text-sm">ดึงข้อมูลอัตโนมัติจาก Google Sheet ของคุณ กราฟอัปเดตทันทีเมื่อข้อมูลเปลี่ยนแปลง</p>
-            
-            <div class="flex flex-col md:flex-row gap-4 items-end">
-                <div class="flex-1 w-full">
-                    <label class="block text-sm font-medium text-slate-700 mb-1">🔗 วางลิงก์ Google Sheet (ที่ตั้งค่า Publish to web เป็น CSV แล้ว)</label>
-                    <input type="text" id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" 
-                           class="w-full border-slate-300 rounded-lg px-4 py-2 border focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-                <button onclick="fetchSheetData()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition w-full md:w-auto shadow-sm">
-                    <i class="fa-solid fa-cloud-arrow-down mr-2"></i> โหลดข้อมูล
-                </button>
-            </div>
-
-            <!-- คำแนะนำการตั้งค่า -->
-            <div class="mt-4 p-4 bg-blue-50 text-blue-800 rounded-xl text-sm border border-blue-100">
-                <p class="font-bold mb-2"><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i> วิธีเชื่อมต่อฐานข้อมูล Google Sheet ของคุณ:</p>
-                <ol class="list-decimal ml-5 space-y-1">
-                    <li>สร้างไฟล์ Google Sheet ขึ้นมาใหม่ และสร้างหัวคอลัมน์แถวแรกให้พิมพ์คำว่า: <span class="font-bold text-blue-900">วันที่, ประเภท, หมวดหมู่, รายละเอียด, จำนวนเงิน</span> (ห้ามพิมพ์ผิด)</li>
-                    <li>รูปแบบ "วันที่" แนะนำให้กรอกเป็น <b>ปี-เดือน-วัน (เช่น 2024-01-25)</b> เพื่อความแม่นยำ</li>
-                    <li>เมื่อกรอกข้อมูลเสร็จ ให้ไปที่เมนู <b>File (ไฟล์) > Share (แชร์) > Publish to web (เผยแพร่ไปยังเว็บ)</b></li>
-                    <li>เลือกรูปแบบไฟล์จาก Web page เป็น <b>Comma-separated values (.csv)</b> แล้วกดปุ่ม <b>Publish (เผยแพร่)</b></li>
-                    <li>คัดลอกลิงก์ที่เด้งขึ้นมา นำมาวางในช่องว่างด้านบน แล้วกดปุ่ม <b>"โหลดข้อมูล"</b> ได้เลยครับ!</li>
-                </ol>
-            </div>
-        </div>
-
-        <!-- Dashboard Area (ถูกซ่อนไว้จนกว่าจะมีข้อมูล) -->
-        <div id="dashboardContent" class="hidden">
-            
-            <!-- Filters -->
-            <div class="flex flex-wrap gap-4 mb-6 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-days text-slate-400"></i>
-                    <select id="filterYear" onchange="updateDashboard()" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
-                        <option value="All">ทุกปี</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2">
-                    <select id="filterMonth" onchange="updateDashboard()" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
-                        <option value="All">ทุกเดือน</option>
-                        <option value="01">มกราคม</option>
-                        <option value="02">กุมภาพันธ์</option>
-                        <option value="03">มีนาคม</option>
-                        <option value="04">เมษายน</option>
-                        <option value="05">พฤษภาคม</option>
-                        <option value="06">มิถุนายน</option>
-                        <option value="07">กรกฎาคม</option>
-                        <option value="08">สิงหาคม</option>
-                        <option value="09">กันยายน</option>
-                        <option value="10">ตุลาคม</option>
-                        <option value="11">พฤศจิกายน</option>
-                        <option value="12">ธันวาคม</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-2 border-l border-slate-200 pl-4">
-                    <i class="fa-solid fa-filter text-slate-400"></i>
-                    <select id="filterType" onchange="updateDashboard()" class="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 outline-none focus:border-blue-500">
-                        <option value="All">ทุกประเภท</option>
-                        <option value="รายรับ">เฉพาะรายรับ</option>
-                        <option value="รายจ่าย">เฉพาะรายจ่าย</option>
-                        <option value="เงินออม/ลงทุน">เฉพาะเงินออม/ลงทุน</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Summary Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 border-l-4 border-l-emerald-500 flex items-center gap-4">
-                    <div class="p-4 bg-emerald-50 rounded-full text-emerald-600"><i class="fa-solid fa-arrow-trend-up text-xl"></i></div>
-                    <div>
-                        <p class="text-sm text-slate-500 font-medium">รวมรายรับ</p>
-                        <h3 id="sumInc" class="text-2xl font-bold text-slate-900">฿0</h3>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 border-l-4 border-l-red-500 flex items-center gap-4">
-                    <div class="p-4 bg-red-50 rounded-full text-red-600"><i class="fa-solid fa-arrow-trend-down text-xl"></i></div>
-                    <div>
-                        <p class="text-sm text-slate-500 font-medium">รวมรายจ่าย</p>
-                        <h3 id="sumExp" class="text-2xl font-bold text-slate-900">฿0</h3>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 border-l-4 border-l-blue-500 flex items-center gap-4">
-                    <div class="p-4 bg-blue-50 rounded-full text-blue-600"><i class="fa-solid fa-piggy-bank text-xl"></i></div>
-                    <div>
-                        <p class="text-sm text-slate-500 font-medium">เงินออมและการลงทุน</p>
-                        <h3 id="sumSav" class="text-2xl font-bold text-slate-900">฿0</h3>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4">ภาพรวมรายเดือน</h3>
-                    <div class="relative h-[300px] w-full">
-                        <canvas id="barChart"></canvas>
-                    </div>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h3 class="text-lg font-bold text-slate-800 mb-1">สัดส่วนหมวดหมู่</h3>
-                    <p id="pieTitle" class="text-xs text-slate-500 mb-4">(แสดงเฉพาะรายจ่าย)</p>
-                    <div class="relative h-[250px] w-full flex justify-center">
-                        <canvas id="pieChart"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Data Table -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <h3 class="text-lg font-bold text-slate-800">รายการบันทึก</h3>
-                    <span id="recordCount" class="text-sm text-slate-500">พบ 0 รายการ</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-white text-slate-400 text-sm border-b border-slate-200">
-                                <th class="p-4 font-medium whitespace-nowrap">วันที่</th>
-                                <th class="p-4 font-medium whitespace-nowrap">ประเภท</th>
-                                <th class="p-4 font-medium whitespace-nowrap">หมวดหมู่</th>
-                                <th class="p-4 font-medium">รายละเอียด</th>
-                                <th class="p-4 font-medium text-right whitespace-nowrap">จำนวนเงิน</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tableBody" class="text-sm divide-y divide-slate-100">
-                            <!-- แถวข้อมูลจะถูกเพิ่มด้วย JavaScript -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // --- ส่วนประมวลผลข้อมูล ---
-        let globalData = [];
-        let myBarChart = null;
-        let myPieChart = null;
-
-        // ข้อมูลตัวอย่าง (Mock Data) สำหรับโชว์ครั้งแรกที่เข้ามา
-        const mockCsvData = `วันที่,ประเภท,หมวดหมู่,รายละเอียด,จำนวนเงิน
-2024-01-05,รายรับ,เงินเดือน,รพ. รัฐ,57297
-2024-01-15,รายรับ,เวรเอกชน,เวรชัยอรุณ,32000
-2024-01-20,รายจ่าย,รายจ่ายทั่วไป,ค่าอาหารและของใช้,15000
-2024-01-25,รายจ่าย,บัตรเครดิต,บัตร KTC,8500
-2024-01-28,เงินออม/ลงทุน,สหกรณ์,หุ้นสหกรณ์,50000
-2024-02-05,รายรับ,เงินเดือน,รพ. รัฐ,57297
-2024-02-12,รายรับ,เวรเอกชน,พิษณุโลกฮอสพิทอล,45000
-2024-02-18,รายจ่าย,รายจ่ายทั่วไป,ของใช้ในบ้าน,12000
-2024-02-28,เงินออม/ลงทุน,กบข.,หัก กบข.,7500
-2024-02-28,เงินออม/ลงทุน,สหกรณ์,หุ้นสหกรณ์,50000`;
-
-        window.onload = () => {
-            const savedUrl = localStorage.getItem('financeSheetUrl');
-            if(savedUrl) {
-                document.getElementById('sheetUrl').value = savedUrl;
-                fetchSheetData(); // โหลดอัตโนมัติถ้ามีลิงก์เก่า
-            } else {
-                // ถ้าเพิ่งเปิดครั้งแรก ให้โหลดข้อมูลจำลองให้ดูเป็นตัวอย่าง
-                loadMockData();
-            }
-        };
-
-        function loadMockData() {
-            Papa.parse(mockCsvData, {
-                header: true,
-                skipEmptyLines: true,
-                complete: function(results) {
-                    processData(results.data);
-                }
-            });
-        }
-
-        function fetchSheetData() {
-            const url = document.getElementById('sheetUrl').value.trim();
-            if(!url) {
-                alert("กรุณาใส่ลิงก์ Google Sheet CSV");
-                return;
-            }
-
-            // แสดงสถานะโหลด
-            document.getElementById('tableBody').innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin text-xl text-blue-500 mb-2"></i><br>กำลังดึงข้อมูลจาก Google Sheet...</td></tr>`;
-            
-            // ดึงข้อมูลผ่าน PapaParse
-            Papa.parse(url, {
-                download: true,
-                header: true,
-                skipEmptyLines: true,
-                complete: function(results) {
-                    if(results.data && results.data.length > 0) {
-                        // บันทึกลิงก์ไว้ใช้ครั้งหน้า
-                        localStorage.setItem('financeSheetUrl', url);
-                        processData(results.data);
-                    } else {
-                        alert("ไม่พบข้อมูล หรือรูปแบบไฟล์ไม่ถูกต้อง");
-                    }
-                },
-                error: function(err) {
-                    alert("เกิดข้อผิดพลาดในการดึงข้อมูล: " + err.message + "\nตรวจสอบว่าตั้งค่า 'Publish to web' ถูกต้องหรือไม่");
-                }
-            });
-        }
-
-        function processData(data) {
-            // เช็คว่าหัวคอลัมน์ถูกต้องไหม
-            if (!data[0] || !('วันที่' in data[0]) || !('จำนวนเงิน' in data[0])) {
-                alert("รูปแบบคอลัมน์ใน Google Sheet ไม่ถูกต้อง!\nโปรดตรวจสอบให้แน่ใจว่าหัวคอลัมน์แถวแรกเขียนว่า: วันที่, ประเภท, หมวดหมู่, รายละเอียด, จำนวนเงิน");
-                return;
-            }
-
-            globalData = data.map(d => {
-                // พยายามแปลงสตริงวันที่เป็น Object Date
-                d.dateObj = new Date(d['วันที่']);
-                // ลบลูกน้ำออกจากตัวเลข (ถ้ามี) แล้วแปลงเป็นทศนิยม
-                d.amountNum = parseFloat((d['จำนวนเงิน'] || '0').toString().replace(/,/g, ''));
-                return d;
-            }).filter(d => !isNaN(d.dateObj.getTime()) && !isNaN(d.amountNum)); // กรองเฉพาะแถวที่มีข้อมูลถูกต้อง
-
-            // สร้างตัวเลือก ปี ใน Filter อัตโนมัติ
-            let years = new Set(globalData.map(d => d.dateObj.getFullYear()));
-            let yearSelect = document.getElementById('filterYear');
-            yearSelect.innerHTML = '<option value="All">ทุกปี</option>';
-            Array.from(years).sort().forEach(y => {
-                yearSelect.innerHTML += `<option value="${y}">ปี ${y + 543}</option>`;
-            });
-
-            // ตั้งค่าเริ่มต้นให้ดูกราฟปีล่าสุด
-            if(years.size > 0) {
-                yearSelect.value = Math.max(...Array.from(years)).toString();
-            }
-
-            document.getElementById('dashboardContent').classList.remove('hidden');
-            updateDashboard();
-        }
-
-        function updateDashboard() {
-            let yearFilter = document.getElementById('filterYear').value;
-            let monthFilter = document.getElementById('filterMonth').value;
-            let typeFilter = document.getElementById('filterType').value;
-
-            // 1. กรองข้อมูลตามเงื่อนไขที่เลือก
-            let filtered = globalData.filter(d => {
-                let y = d.dateObj.getFullYear().toString();
-                let m = (d.dateObj.getMonth() + 1).toString().padStart(2, '0');
-                
-                let passY = (yearFilter === 'All' || y === yearFilter);
-                let passM = (monthFilter === 'All' || m === monthFilter);
-                let passT = (typeFilter === 'All' || d['ประเภท'] === typeFilter);
-                return passY && passM && passT;
-            });
-
-            // เรียงวันที่จากใหม่ไปเก่าสำหรับตาราง
-            filtered.sort((a,b) => b.dateObj - a.dateObj);
-
-            // 2. คำนวณสรุปยอด (Summary)
-            let inc = 0, exp = 0, sav = 0;
-            filtered.forEach(d => {
-                if(d['ประเภท'] === 'รายรับ') inc += d.amountNum;
-                else if(d['ประเภท'] === 'รายจ่าย') exp += d.amountNum;
-                else if(d['ประเภท'] === 'เงินออม/ลงทุน') sav += d.amountNum;
-            });
-            document.getElementById('sumInc').innerText = formatMoney(inc);
-            document.getElementById('sumExp').innerText = formatMoney(exp);
-            document.getElementById('sumSav').innerText = formatMoney(sav);
-
-            // 3. วาดกราฟแท่ง (รายเดือน)
-            renderBarChart(globalData, yearFilter); // ส่ง Data ทั้งหมดไปกรองรายปีในฟังก์ชันอีกที เพื่อให้เห็นครบทุกเดือน
-
-            // 4. วาดกราฟโดนัท (สัดส่วน)
-            renderPieChart(filtered, typeFilter);
-
-            // 5. แสดงผลตาราง
-            renderTable(filtered);
-        }
-
-        // --- ส่วนแสดงผลกราฟและตาราง ---
-
-        function formatMoney(amount) {
-            return new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', maximumFractionDigits: 0 }).format(amount);
-        }
-
-        function renderBarChart(data, yearFilter) {
-            let chartData = data;
-            if(yearFilter !== 'All') {
-                chartData = chartData.filter(d => d.dateObj.getFullYear().toString() === yearFilter);
-            }
-
-            const monthLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-            let monthlyData = {
-                'รายรับ': new Array(12).fill(0),
-                'รายจ่าย': new Array(12).fill(0),
-                'เงินออม/ลงทุน': new Array(12).fill(0)
-            };
-
-            chartData.forEach(d => {
-                let mIdx = d.dateObj.getMonth(); // 0 - 11
-                let type = d['ประเภท'];
-                if(monthlyData[type] !== undefined) {
-                    monthlyData[type][mIdx] += d.amountNum;
-                }
-            });
-
-            const ctx = document.getElementById('barChart').getContext('2d');
-            if (myBarChart) myBarChart.destroy();
-
-            myBarChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: monthLabels,
-                    datasets: [
-                        { label: 'รายรับ', data: monthlyData['รายรับ'], backgroundColor: '#10b981', borderRadius: 4 },
-                        { label: 'รายจ่าย', data: monthlyData['รายจ่าย'], backgroundColor: '#ef4444', borderRadius: 4 },
-                        { label: 'เงินออม/ลงทุน', data: monthlyData['เงินออม/ลงทุน'], backgroundColor: '#3b82f6', borderRadius: 4 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: {
-                        y: { border: {display: false}, grid: { color: '#f1f5f9' } },
-                        x: { border: {display: false}, grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        function renderPieChart(data, typeFilter) {
-            let pieData = data;
-            // ถ้าไม่ได้กรองประเภท ให้ Default โชว์สัดส่วนรายจ่าย
-            if(typeFilter === 'All') {
-                pieData = data.filter(d => d['ประเภท'] === 'รายจ่าย');
-                document.getElementById('pieTitle').innerText = '(แสดงสัดส่วนรายจ่าย)';
-            } else {
-                document.getElementById('pieTitle').innerText = `(แสดงสัดส่วน ${typeFilter})`;
-            }
-
-            let catMap = {};
-            pieData.forEach(d => {
-                let cat = d['หมวดหมู่'] || 'อื่นๆ';
-                catMap[cat] = (catMap[cat] || 0) + d.amountNum;
-            });
-
-            let sortedCats = Object.keys(catMap).sort((a,b) => catMap[b] - catMap[a]);
-            let values = sortedCats.map(c => catMap[c]);
-
-            const ctx = document.getElementById('pieChart').getContext('2d');
-            if (myPieChart) myPieChart.destroy();
-
-            const pieColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#14b8a6', '#f43f5e', '#f97316', '#64748b', '#ec4899'];
-
-            myPieChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: sortedCats,
-                    datasets: [{ data: values, backgroundColor: pieColors, borderWidth: 0 }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right', labels: { boxWidth: 12, font: {size: 11} } }
-                    },
-                    cutout: '65%'
-                }
-            });
-        }
-
-        function renderTable(data) {
-            let tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-            document.getElementById('recordCount').innerText = `พบ ${data.length} รายการ`;
-
-            if(data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500">ไม่มีข้อมูลตามเงื่อนไขที่เลือก</td></tr>`;
-                return;
-            }
-
-            data.forEach(row => {
-                let tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0";
-                
-                let dateStr = row.dateObj.toLocaleDateString('th-TH', {year: 'numeric', month: 'short', day: 'numeric'});
-                
-                let typeColor = 'bg-slate-100 text-slate-700';
-                let amtColor = 'text-slate-900';
-                let prefix = '';
-
-                if(row['ประเภท'] === 'รายรับ') {
-                    typeColor = 'bg-emerald-100 text-emerald-700';
-                    amtColor = 'text-emerald-600';
-                } else if(row['ประเภท'] === 'รายจ่าย') {
-                    typeColor = 'bg-red-100 text-red-700';
-                    prefix = '-';
-                } else if(row['ประเภท'] === 'เงินออม/ลงทุน') {
-                    typeColor = 'bg-blue-100 text-blue-700';
-                    amtColor = 'text-blue-600';
-                }
-                
-                tr.innerHTML = `
-                    <td class="p-4 text-slate-600 whitespace-nowrap">${dateStr}</td>
-                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${typeColor}">${row['ประเภท']}</span></td>
-                    <td class="p-4 font-medium text-slate-800 whitespace-nowrap">${row['หมวดหมู่'] || '-'}</td>
-                    <td class="p-4 text-slate-500 min-w-[200px]">${row['รายละเอียด'] || '-'}</td>
-                    <td class="p-4 text-right font-bold ${amtColor} whitespace-nowrap">${prefix}${formatMoney(row.amountNum)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-    </script>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="brand-mark">🌸</div><div class="brand-copy"><div class="brand-title">หมอเพชร คลินิก</div><div class="brand-sub">MEDICAL CLINIC • CARE WITH HEART</div></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav" id="nav">
+   <button class="nav-btn active" data-page="dashboard"><span class="ico">☀️</span><span class="label">ภาพรวมคลินิก</span></button>
+   <button class="nav-btn" data-page="patients"><span class="ico">🧑‍🤝‍🧑</span><span class="label">ทะเบียนผู้ป่วย</span></button>
+   <button class="nav-btn" data-page="clinical"><span class="ico">🩺</span><span class="label">ซักประวัติ / ตรวจร่างกาย</span></button>
+   <button class="nav-btn" data-page="orders"><span class="ico">📝</span><span class="label">สั่งยา / การรักษา</span></button>
+   <button class="nav-btn" data-page="pharmacy"><span class="ico">💊</span><span class="label">ห้องยา / จ่ายยา</span></button>
+   <div class="nav-label">MANAGEMENT</div>
+   <button class="nav-btn" data-page="inventory"><span class="ico">📦</span><span class="label">คลังยา / เวชภัณฑ์</span></button>
+   <button class="nav-btn" data-page="finance"><span class="ico">📊</span><span class="label">การเงิน / ภาษี</span></button>
+   <button class="nav-btn" data-page="admin"><span class="ico">⚙️</span><span class="label">ตั้งค่าระบบ</span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="help-card"><strong>🌤️ Spring care, every day</strong>ดูแลทุกคนด้วยความใส่ใจ ในบรรยากาศที่อบอุ่นและสบายใจ</div><div class="profile-mini"><div class="avatar">พ</div><div class="profile-copy"><b>นพ.ยตนา (หมอเพชร)</b><small>แพทย์ผู้ดูแลระบบ</small></div></div></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div class="crumb"><small>คลินิกเวชกรรมแพทย์ยตนา</small><strong id="topTitle">ภาพรวมคลินิก</strong></div><div class="top-actions"><div class="search"><input id="globalSearch" placeholder="ค้นหาชื่อ / HN ผู้ป่วย" /></div><button class="icon-btn" title="การแจ้งเตือน">♧<i class="dot"></i></button><div class="user-chip"><div class="avatar">พ</div><span>หมอเพชร</span></div></div></header>
+  <div class="sky-strip" id="skyStrip"><div class="sky-title"><div class="eyebrow">A LITTLE MORE CARE, A LITTLE MORE SUNSHINE</div><h1>สวัสดีครับ หมอเพชร 🌸</h1><p>วันที่ดีเริ่มต้นจากการดูแลสุขภาพที่ดี</p></div><div class="cloud c1">☁</div><div class="cloud c2">☁</div><div class="cloud c3">☁</div><div class="cloud c4">☁</div></div>
+  <div class="content" id="content"></div>
+ </main>
+</div>
+<div class="modal-backdrop" id="modal"><div class="modal"><div class="modal-head"><h3 id="modalTitle">เพิ่มข้อมูล</h3><button class="close" id="closeModal">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="print-only" id="printArea"></div>
+<script>
+const demoPatients = [
+ {hn:'PT000124',name:'คุณกมลวรรณ ใจดี',age:42,sex:'หญิง',phone:'08X-XXX-1204',last:'11 ธ.ค. 2569',status:'ติดตามนัด'},
+ {hn:'PT000123',name:'คุณธนกฤต สุขใจ',age:56,sex:'ชาย',phone:'08X-XXX-8831',last:'10 ธ.ค. 2569',status:'รอจ่ายยา'},
+ {hn:'PT000122',name:'คุณมาลี แสงทอง',age:67,sex:'หญิง',phone:'08X-XXX-4492',last:'09 ธ.ค. 2569',status:'ปกติ'},
+ {hn:'PT000121',name:'คุณปรีชา พูนสุข',age:35,sex:'ชาย',phone:'08X-XXX-9928',last:'08 ธ.ค. 2569',status:'ปกติ'}
+];
+const demoDrugs = [
+ {code:'MED001',name:'Paracetamol 500 mg',unit:'เม็ด',stock:320,min:100,price:1.2,cost:.35,lot:'PCM-6912',expiry:'30/11/2570'},
+ {code:'MED002',name:'Amoxicillin 500 mg',unit:'แคปซูล',stock:42,min:80,price:3.5,cost:1.25,lot:'AMX-6911',expiry:'31/08/2570'},
+ {code:'MED003',name:'Cetirizine 10 mg',unit:'เม็ด',stock:180,min:60,price:2,cost:.65,lot:'CTZ-6908',expiry:'31/05/2570'},
+ {code:'MED004',name:'ORS powder',unit:'ซอง',stock:23,min:40,price:8,cost:3.2,lot:'ORS-6906',expiry:'30/06/2570'},
+ {code:'MED005',name:'Omeprazole 20 mg',unit:'แคปซูล',stock:130,min:50,price:4,cost:1.7,lot:'OMP-6910',expiry:'31/10/2570'}
+];
+let patients = JSON.parse(localStorage.getItem('yottana_demo_patients')||'null') || demoPatients;
+let drugs = JSON.parse(localStorage.getItem('yottana_demo_drugs')||'null') || demoDrugs;
+let prescriptions = JSON.parse(localStorage.getItem('yottana_demo_rx')||'null') || [
+ {id:'RX690012',patient:'คุณธนกฤต สุขใจ',hn:'PT000123',drug:'Paracetamol 500 mg',qty:10,dose:'1 เม็ด',freq:'ทุก 6 ชั่วโมง เมื่อมีอาการ',status:'รอจ่ายยา'},
+ {id:'RX690011',patient:'คุณมาลี แสงทอง',hn:'PT000122',drug:'Cetirizine 10 mg',qty:10,dose:'1 เม็ด',freq:'วันละ 1 ครั้ง ก่อนนอน',status:'จ่ายแล้ว'}
+];
+let transactions = JSON.parse(localStorage.getItem('yottana_demo_tx')||'null') || [
+ {date:'11/12/2569',type:'รายรับ',category:'ค่าตรวจรักษา',detail:'ค่าบริการผู้ป่วยนอก',amount:2800,tax:'ไม่ระบุ'},
+ {date:'11/12/2569',type:'รายจ่าย',category:'ต้นทุนยา',detail:'รับยาเข้าคลัง',amount:1250,tax:'ภาษีซื้อ'},
+ {date:'10/12/2569',type:'รายรับ',category:'ค่ายา',detail:'จำหน่ายยาและเวชภัณฑ์',amount:1750,tax:'ไม่ระบุ'},
+ {date:'10/12/2569',type:'รายจ่าย',category:'ค่าใช้จ่ายดำเนินงาน',detail:'ค่าสาธารณูปโภค',amount:680,tax:'หัก ณ ที่จ่าย'}
+];
+let encounters=[];let orderCart=[];let currentPage='dashboard';
+const pageNames={dashboard:'ภาพรวมคลินิก',patients:'ทะเบียนผู้ป่วย',clinical:'ซักประวัติ / ตรวจร่างกาย',orders:'สั่งยา / การรักษา',pharmacy:'ห้องยา / จ่ายยา',inventory:'คลังยา / เวชภัณฑ์',finance:'การเงิน / ภาษี',admin:'ตั้งค่าระบบ'};
+const save=()=>{localStorage.setItem('yottana_demo_patients',JSON.stringify(patients));localStorage.setItem('yottana_demo_drugs',JSON.stringify(drugs));localStorage.setItem('yottana_demo_rx',JSON.stringify(prescriptions));localStorage.setItem('yottana_demo_tx',JSON.stringify(transactions));};
+const money=n=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const today='11 ธันวาคม 2569';
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function petalAnimation(){const strip=document.getElementById('skyStrip');for(let i=0;i<16;i++){const p=document.createElement('i');p.className='petal';p.style.left=(Math.random()*100)+'%';p.style.animationDuration=(7+Math.random()*8)+'s';p.style.animationDelay=(-Math.random()*12)+'s';p.style.transform='rotate('+(Math.random()*180)+'deg)';strip.appendChild(p)}}
+function go(page){currentPage=page;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('topTitle').textContent=pageNames[page];render();window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
+function pageHead(title,desc,action=''){return `<div class="page-head"><div><h2>${title}</h2><p>${desc}</p></div>${action}</div>`}
+function stat(label,value,delta,ico,kind=''){return `<div class="card"><div class="stat"><div><small>${label}</small><h3>${value}</h3><div class="delta">${delta}</div></div><div class="stat-ico ${kind}">${ico}</div></div></div>`}
+function patientRows(arr=patients){return arr.map(p=>`<tr><td><div class="patient-cell"><div class="patient-avatar">${p.sex==='หญิง'?'♀':'♂'}</div><div><b>${p.name}</b><small>${p.hn}</small></div></div></td><td>${p.age} ปี</td><td>${p.phone}</td><td>${p.last}</td><td><span class="badge ${p.status==='รอจ่ายยา'?'warn':p.status==='ติดตามนัด'?'pink':'ok'}">${p.status}</span></td><td><button class="action-link" onclick="openPatient('${p.hn}')">เปิดเวชระเบียน →</button></td></tr>`).join('')}
+function dashboard(){const income=transactions.filter(x=>x.type==='รายรับ').reduce((a,x)=>a+x.amount,0);const low=drugs.filter(d=>d.stock<=d.min).length;return `${pageHead('ภาพรวมการให้บริการ','สรุปสถานะการดำเนินงานของคลินิก ณ วันนี้',`<button class="btn" onclick="go('clinical')">＋ เริ่มตรวจผู้ป่วย</button>`)}<div class="grid stats">${stat('ผู้ป่วยวันนี้','18','↑ 12% จากวันก่อน','🧑‍🤝‍🧑')}${stat('รอจ่ายยา',prescriptions.filter(x=>x.status==='รอจ่ายยา').length,'รายการที่ต้องดำเนินการ','💊','pink')}${stat('รายรับสะสมในตัวอย่าง','฿'+money(income),'อ้างอิงรายการตัวอย่าง','฿','green')}${stat('รายการยาใกล้หมด',low,'ควรตรวจสอบคลังยา','📦','orange')}</div><div class="grid two-col"><section class="card"><div class="card-title"><div><h3>🗓️ ตารางนัดและคิววันนี้</h3><p>รายการตัวอย่างเพื่อแสดงหน้าจอการทำงาน</p></div><button class="action-link" onclick="go('patients')">ดูทะเบียนผู้ป่วยทั้งหมด →</button></div><div class="list"><div class="list-row"><div class="time">09:00</div><i class="bullet"></i><div><b>คุณกมลวรรณ ใจดี</b><small>ติดตามความดันโลหิต • PT000124</small></div><span class="badge ok" style="margin-left:auto">เสร็จแล้ว</span></div><div class="list-row"><div class="time">09:30</div><i class="bullet p"></i><div><b>คุณธนกฤต สุขใจ</b><small>ไข้ ไอ เจ็บคอ • PT000123</small></div><span class="badge warn" style="margin-left:auto">รอตรวจ</span></div><div class="list-row"><div class="time">10:00</div><i class="bullet"></i><div><b>คุณมาลี แสงทอง</b><small>ติดตามโรคเรื้อรัง • PT000122</small></div><span class="badge blue" style="margin-left:auto">นัดหมาย</span></div><div class="list-row"><div class="time">10:30</div><i class="bullet p"></i><div><b>คุณปรีชา พูนสุข</b><small>ตรวจสุขภาพทั่วไป • PT000121</small><span class="badge blue" style="margin-left:8px">นัดหมาย</span></div></div></div><div class="notice blue" style="margin-top:13px">🌸 สามารถเพิ่มระบบจองคิวออนไลน์ แจ้งเตือนนัดผ่าน LINE และจัดการคิวแบบ real-time ในรุ่นใช้งานจริง</div></section><section class="card"><div class="card-title"><div><h3>🔔 สิ่งที่ต้องติดตาม</h3><p>รายการแจ้งเตือนจากระบบตัวอย่าง</p></div><span class="badge pink">${low+1} รายการ</span></div><div class="list"><div class="list-row"><div class="stat-ico orange" style="width:32px;height:32px">📦</div><div><b>ยาใกล้หมด ${low} รายการ</b><small>ตรวจระดับคงเหลือและวันหมดอายุ</small></div><button class="action-link" style="margin-left:auto" onclick="go('inventory')">ตรวจสอบ</button></div><div class="list-row"><div class="stat-ico pink" style="width:32px;height:32px">💊</div><div><b>รอจ่ายยา ${prescriptions.filter(x=>x.status==='รอจ่ายยา').length} รายการ</b><small>ตรวจทานใบสั่งยาและจ่ายยา</small></div><button class="action-link" style="margin-left:auto" onclick="go('pharmacy')">เปิดห้องยา</button></div><div class="list-row"><div class="stat-ico green" style="width:32px;height:32px">🧾</div><div><b>สรุปรายรับรายจ่าย</b><small>บันทึกข้อมูลและเอกสารภาษีประจำวัน</small></div><button class="action-link" style="margin-left:auto" onclick="go('finance')">ดูรายงาน</button></div></div></section></div><div class="grid two-col" style="margin-top:16px"><section class="card"><div class="card-title"><div><h3>👥 ผู้ป่วยล่าสุด</h3><p>ประวัติการเข้ารับบริการล่าสุด</p></div><button class="action-link" onclick="go('patients')">ดูทั้งหมด →</button></div><div class="table-wrap"><table><thead><tr><th>ผู้ป่วย</th><th>อายุ</th><th>เบอร์ติดต่อ</th><th>วันที่มารับบริการ</th><th>สถานะ</th><th></th></tr></thead><tbody>${patientRows(patients.slice(0,3))}</tbody></table></div></section><section class="card"><div class="card-title"><div><h3>💗 บรรยากาศการดูแล</h3><p>Spring care dashboard</p></div><span>🌷</span></div><div style="border-radius:14px;background:linear-gradient(135deg,#e8f8ff,#fff1f6);padding:18px"><div style="font-size:30px">☀️ ☁️ 🌸</div><h3 style="font-size:15px;margin:8px 0 3px">Care with heart</h3><p class="muted" style="font-size:11px;margin:0">ระบบที่ดีช่วยให้ทีมคลินิกมีเวลาดูแลคนไข้ได้มากขึ้น</p></div></section></div>`}
+function patientsPage(){return `${pageHead('ทะเบียนผู้ป่วย','ค้นหา เพิ่ม และจัดการข้อมูลพื้นฐานผู้ป่วย',`<button class="btn" onclick="openPatientModal()">＋ ลงทะเบียนผู้ป่วยใหม่</button>`)}<div class="card"><div class="toolbar"><input class="input search-field" id="patientSearch" placeholder="ค้นหาชื่อ, HN หรือเบอร์โทร" oninput="filterPatients()"><div class="pill-tabs"><button class="active">ผู้ป่วยทั้งหมด (${patients.length})</button><button onclick="toast('ตัวกรองนัดหมายพร้อมเชื่อมต่อในระบบจริง')">มีนัดติดตาม</button></div></div><div class="table-wrap"><table><thead><tr><th>ชื่อผู้ป่วย / HN</th><th>อายุ</th><th>เบอร์ติดต่อ</th><th>มารับบริการล่าสุด</th><th>สถานะ</th><th>การทำงาน</th></tr></thead><tbody id="patientTable">${patientRows()}</tbody></table></div></div><p class="footer-note">ข้อมูลทั้งหมดในหน้าจอนี้เป็นข้อมูลสมมติสำหรับสาธิตระบบเท่านั้น</p>`}
+function filterPatients(){const q=document.getElementById('patientSearch').value.toLowerCase();document.getElementById('patientTable').innerHTML=patientRows(patients.filter(p=>(p.name+p.hn+p.phone).toLowerCase().includes(q)))}
+function openPatientModal(){showModal('ลงทะเบียนผู้ป่วยใหม่',`<form id="newPatientForm" onsubmit="addPatient(event)"><div class="form-grid"><div class="field full"><label>ชื่อ-นามสกุล *</label><input name="name" required placeholder="ชื่อและนามสกุลผู้ป่วย"></div><div class="field"><label>วันเกิด / อายุ</label><input name="age" type="number" min="0" max="120" placeholder="อายุ (ปี)"></div><div class="field"><label>เพศ</label><select name="sex"><option>หญิง</option><option>ชาย</option><option>ไม่ระบุ</option></select></div><div class="field"><label>เบอร์โทรศัพท์</label><input name="phone" placeholder="เบอร์ติดต่อ"></div><div class="field"><label>เลขประจำตัวผู้ป่วย</label><input value="ระบบจะสร้าง HN อัตโนมัติ" disabled></div><div class="field full"><label>โรคประจำตัว / ประวัติแพ้ยา</label><textarea name="history" placeholder="ระบุข้อมูลเบื้องต้น (ถ้ามี)"></textarea></div></div><div class="notice blue">ตรวจสอบตัวตนผู้ป่วยและความยินยอมตามขั้นตอนของคลินิกก่อนบันทึกข้อมูลจริง</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:15px"><button type="button" class="btn light" onclick="closeModal()">ยกเลิก</button><button class="btn">บันทึกผู้ป่วย</button></div></form>`)}
+function addPatient(e){e.preventDefault();const f=new FormData(e.target);const id='PT'+String(100000+patients.length+1);patients.unshift({hn:id,name:f.get('name'),age:Number(f.get('age')||0),sex:f.get('sex'),phone:f.get('phone')||'-',last:'ยังไม่เคยมา',status:'ปกติ'});save();closeModal();render();toast('เพิ่มทะเบียนผู้ป่วยเรียบร้อย: '+id)}
+function openPatient(hn){const p=patients.find(x=>x.hn===hn);if(!p)return;go('clinical');setTimeout(()=>{const s=document.getElementById('clinicalPatient');if(s)s.value=hn;toast('เลือกผู้ป่วย '+p.name)},20)}
+function clinicalPage(){return `${pageHead('ซักประวัติและตรวจร่างกาย','บันทึกข้อมูลการมารับบริการในรูปแบบ SOAP / OPD',`<button class="btn light" onclick="toast('ต้นแบบยังไม่เชื่อมต่อเวชระเบียนจริง')">ประวัติการรักษา</button>`)}<div class="grid two-col"><section class="card"><div class="card-title"><h3>👤 ข้อมูลผู้ป่วยและอาการสำคัญ</h3><span class="badge blue">OPD visit</span></div><div class="field"><label>เลือกผู้ป่วย</label><select id="clinicalPatient" onchange="updateSelectedPatient()"><option value="">เลือกผู้ป่วย...</option>${patients.map(p=>`<option value="${p.hn}">${p.hn} — ${p.name}</option>`).join('')}</select></div><div id="selectedInfo" class="notice blue">เลือกผู้ป่วยเพื่อแสดงข้อมูลพื้นฐานและประวัติเดิม</div><div class="field" style="margin-top:13px"><label>Chief complaint (CC)</label><input id="cc" placeholder="อาการสำคัญ / ระยะเวลาที่เป็น"></div><div class="field"><label>Present illness (PI)</label><textarea id="pi" placeholder="ลำดับอาการ การดำเนินโรค ปัจจัยกระตุ้น / บรรเทา"></textarea></div><div class="field"><label>Past history / Medication / Allergy</label><textarea id="pmh" placeholder="โรคประจำตัว ยาที่ใช้ประจำ ประวัติแพ้ยา"></textarea></div></section><section class="card"><div class="card-title"><h3>🩺 Vital signs</h3><span class="badge ok">บันทึกตามเวลาตรวจ</span></div><div class="vitals"><div class="vital"><small>BP</small><strong><input id="bp" value="120/80" style="width:100%;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink);outline:none"></strong><em>mmHg</em></div><div class="vital"><small>HR</small><strong><input id="hr" value="78" style="width:100%;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink);outline:none"></strong><em>bpm</em></div><div class="vital"><small>Temp</small><strong><input id="temp" value="36.8" style="width:100%;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink);outline:none"></strong><em>°C</em></div><div class="vital"><small>RR</small><strong><input id="rr" value="18" style="width:100%;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink);outline:none"></strong><em>/min</em></div><div class="vital"><small>SpO₂</small><strong><input id="spo2" value="98" style="width:100%;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink);outline:none"></strong><em>%</em></div></div><div class="field" style="margin-top:15px"><label>Physical examination</label><textarea id="pe" placeholder="General appearance, HEENT, Heart, Lung, Abdomen, Extremities, Neuro..."></textarea></div><div class="field"><label>Assessment / Diagnosis</label><textarea id="assessment" placeholder="การวินิจฉัยและ differential diagnosis"></textarea></div><div class="field"><label>Plan</label><textarea id="plan" placeholder="การรักษา คำแนะนำ การติดตามนัด และ safety net"></textarea></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn light" onclick="clearClinical()">ล้างแบบฟอร์ม</button><button class="btn" onclick="saveClinical()">บันทึกเวชระเบียน</button></div></section></div>`}
+function updateSelectedPatient(){const hn=document.getElementById('clinicalPatient').value;const p=patients.find(x=>x.hn===hn);document.getElementById('selectedInfo').textContent=p?`${p.name} • ${p.age} ปี • ${p.sex} • HN ${p.hn} • โทร. ${p.phone}`:'เลือกผู้ป่วยเพื่อแสดงข้อมูลพื้นฐานและประวัติเดิม'}
+function clearClinical(){['cc','pi','pmh','pe','assessment','plan'].forEach(id=>document.getElementById(id).value='');toast('ล้างแบบฟอร์มแล้ว')}
+function saveClinical(){const p=patients.find(x=>x.hn===document.getElementById('clinicalPatient').value);if(!p)return toast('กรุณาเลือกผู้ป่วยก่อนบันทึก');const record={patient:p.name,hn:p.hn,cc:document.getElementById('cc').value,pi:document.getElementById('pi').value,pe:document.getElementById('pe').value,assessment:document.getElementById('assessment').value,plan:document.getElementById('plan').value,date:today};encounters.unshift(record);p.last='11 ธ.ค. 2569';save();toast('บันทึกบันทึกการตรวจตัวอย่างแล้ว')}
+function ordersPage(){return `${pageHead('สั่งยา การรักษา และหัตถการ','สร้างใบสั่งยาและแผนการรักษาเชื่อมต่อไปยังห้องยา',`<button class="btn light" onclick="toast('สามารถเพิ่ม catalog หัตถการและค่าบริการได้')">＋ เพิ่มรายการรักษา</button>`)}<div class="grid two-col"><section class="card"><div class="card-title"><h3>📝 รายการสั่งยา</h3><span class="badge blue">Prescription</span></div><div class="field"><label>ผู้ป่วย</label><select id="rxPatient"><option value="">เลือกผู้ป่วย...</option>${patients.map(p=>`<option value="${p.hn}">${p.name} (${p.hn})</option>`).join('')}</select></div><div class="field"><label>รายการยา</label><select id="rxDrug">${drugs.map(d=>`<option value="${d.code}">${d.name} • คงเหลือ ${d.stock} ${d.unit}</option>`).join('')}</select></div><div class="form-grid"><div class="field"><label>จำนวน</label><input id="rxQty" type="number" min="1" value="10"></div><div class="field"><label>วิธีใช้ / ขนาดยา</label><input id="rxDose" value="1 เม็ด"></div><div class="field full"><label>ความถี่และคำแนะนำ</label><input id="rxFreq" value="วันละ 3 ครั้ง หลังอาหาร"></div></div><button class="btn" onclick="addRx()">＋ เพิ่มในใบสั่งยา</button></section><section class="card"><div class="card-title"><div><h3>🧾 ใบสั่งยาปัจจุบัน</h3><p>ตรวจสอบรายการก่อนส่งเข้าห้องยา</p></div><span class="badge pink">${orderCart.length} รายการ</span></div><div class="table-wrap"><table><thead><tr><th>รายการ</th><th>จำนวน</th><th>วิธีใช้</th><th></th></tr></thead><tbody>${orderCart.length?orderCart.map((x,i)=>`<tr><td>${x.drug}</td><td>${x.qty}</td><td>${x.dose} • ${x.freq}</td><td><button class="action-link" onclick="removeRx(${i})">ลบ</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">ยังไม่มีรายการยาในใบสั่งยา</td></tr>'}</tbody></table></div><div class="notice blue" style="margin:14px 0">หลังยืนยันคำสั่งยา ระบบจริงควรตรวจสอบการแพ้ยา ปฏิกิริยาระหว่างยา ขนาดยาตามข้อบ่งชี้ และสิทธิ์ผู้สั่งยา</div><button class="btn pink" style="width:100%" onclick="submitRx()" ${orderCart.length?'':'disabled'}>ยืนยันใบสั่งยา → ส่งห้องยา</button></section></div><div class="card" style="margin-top:16px"><div class="card-title"><h3>🩹 บริการรักษาและหัตถการ (ตัวอย่าง)</h3><span class="badge">Service catalog</span></div><div class="grid three-col"><div class="vital"><b>💉 ฉีดยา</b><small>บันทึกชนิดยา ขนาดยา ตำแหน่ง และผู้ทำหัตถการ</small></div><div class="vital"><b>🩹 ทำแผล</b><small>ชนิดแผล วัสดุที่ใช้ และการนัดติดตาม</small></div><div class="vital"><b>🧪 ตรวจคัดกรอง</b><small>บันทึกผลตรวจและแนบเอกสาร</small></div></div></div>`}
+function addRx(){const p=document.getElementById('rxPatient').value;if(!p)return toast('กรุณาเลือกผู้ป่วย');const d=drugs.find(x=>x.code===document.getElementById('rxDrug').value);const qty=Number(document.getElementById('rxQty').value);if(!d||qty<1)return toast('ตรวจสอบรายการยาและจำนวน');if(qty>d.stock)return toast('จำนวนยามากกว่าสต็อกคงเหลือ');orderCart.push({drug:d.name,code:d.code,qty,dose:document.getElementById('rxDose').value,freq:document.getElementById('rxFreq').value});render()}
+function removeRx(i){orderCart.splice(i,1);render()}
+function submitRx(){const hn=document.getElementById('rxPatient').value;const p=patients.find(x=>x.hn===hn);if(!p||!orderCart.length)return;orderCart.forEach(x=>prescriptions.unshift({id:'RX'+Date.now().toString().slice(-7),patient:p.name,hn,drug:x.drug,qty:x.qty,dose:x.dose,freq:x.freq,status:'รอจ่ายยา'}));orderCart=[];save();go('pharmacy');toast('ส่งใบสั่งยาเข้าห้องยาแล้ว')}
+function pharmacyPage(){const pending=prescriptions.filter(x=>x.status==='รอจ่ายยา');return `${pageHead('ห้องยาและการจ่ายยา','ตรวจสอบใบสั่งยา จัดยา ให้คำแนะนำ และพิมพ์ฉลากยา',`<span class="badge warn">รอจ่ายยา ${pending.length} รายการ</span>`)}<div class="card"><div class="card-title"><div><h3>💊 คิวจ่ายยา</h3><p>ตรวจสอบความถูกต้องก่อนส่งมอบยา</p></div><div class="pill-tabs"><button class="active">ทั้งหมด</button><button onclick="toast('กรองเฉพาะรายการรอจ่าย')">รอจ่าย</button><button onclick="toast('กรองประวัติที่จ่ายแล้ว')">จ่ายแล้ว</button></div></div><div class="table-wrap"><table><thead><tr><th>เลขที่ใบสั่งยา</th><th>ผู้ป่วย</th><th>รายการยา</th><th>จำนวน</th><th>วิธีใช้</th><th>สถานะ</th><th>การทำงาน</th></tr></thead><tbody>${prescriptions.map((x,i)=>`<tr><td>${x.id}</td><td><b>${x.patient}</b><small style="display:block;color:var(--muted)">${x.hn}</small></td><td>${x.drug}</td><td>${x.qty}</td><td>${x.dose} • ${x.freq}</td><td><span class="badge ${x.status==='รอจ่ายยา'?'warn':'ok'}">${x.status}</span></td><td><button class="action-link" onclick="printLabel(${i})">พิมพ์ฉลาก</button> ${x.status==='รอจ่ายยา'?`<button class="action-link" onclick="dispense(${i})">• จ่ายยา</button>`:''}</td></tr>`).join('')}</tbody></table></div></div><div class="grid two-col" style="margin-top:16px"><section class="card"><div class="card-title"><h3>✅ Checklist ก่อนจ่ายยา</h3></div><div class="list"><label class="split-line"><span>ยืนยันตัวตนผู้ป่วย / HN</span><input type="checkbox" class="switch"></label><label class="split-line"><span>ตรวจสอบชื่อยา ความแรง และจำนวน</span><input type="checkbox" class="switch"></label><label class="split-line"><span>ตรวจสอบประวัติแพ้ยา / ข้อควรระวัง</span><input type="checkbox" class="switch"></label><label class="split-line"><span>ให้คำแนะนำการใช้ยาและติดตามอาการ</span><input type="checkbox" class="switch"></label></div></section><section class="card"><div class="card-title"><h3>🖨️ รูปแบบฉลากยา</h3><span class="badge blue">พิมพ์ทดสอบ</span></div><div style="background:#fbfdff;border:1px dashed #cbdfe9;border-radius:12px;padding:14px;font-size:11px"><b>คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</b><hr style="border:0;border-top:1px solid var(--line)"><b>Paracetamol 500 mg</b><p>รับประทานครั้งละ 1 เม็ด ทุก 6 ชั่วโมง เมื่อมีอาการ</p><small>ชื่อผู้ป่วย • HN • วันที่ • คำเตือน • ผู้สั่งยา</small></div></section></div>`}
+function dispense(i){const rx=prescriptions[i];const d=drugs.find(x=>x.name===rx.drug);if(d&&d.stock<rx.qty)return toast('สต็อกยาไม่เพียงพอ');if(d)d.stock-=rx.qty;rx.status='จ่ายแล้ว';patients.find(p=>p.hn===rx.hn)&&(patients.find(p=>p.hn===rx.hn).status='ปกติ');save();render();toast('บันทึกการจ่ายยาแล้ว และตัดสต็อกตัวอย่าง')}
+function printLabel(i){const x=prescriptions[i];document.getElementById('printArea').innerHTML=`<div class="label-sheet"><h2>คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร</h2><p>ชื่อผู้ป่วย: ${x.patient}</p><p>HN: ${x.hn}</p><div class="line"></div><div class="drug">${x.drug}</div><p><b>วิธีใช้:</b> ${x.dose} ${x.freq}</p><p><b>จำนวน:</b> ${x.qty}</p><div class="line"></div><p>วันที่จ่าย: ${today}</p><p>โปรดใช้ยาตามแพทย์สั่ง หากมีอาการผิดปกติให้ติดต่อคลินิก</p></div>`;window.print()}
+function inventoryPage(){return `${pageHead('คลังยาและเวชภัณฑ์','ติดตามคงเหลือ Lot วันหมดอายุ ต้นทุน และการรับเข้า',`<button class="btn" onclick="openStockModal()">＋ รับยาเข้าคลัง</button>`)}<div class="grid stats">${stat('รายการในคลัง',drugs.length,'ยาและเวชภัณฑ์','📦')}${stat('รายการต่ำกว่า Min',drugs.filter(x=>x.stock<=x.min).length,'ควรพิจารณาสั่งซื้อ','⚠️','orange')}${stat('จำนวนรวมคงเหลือ',money(drugs.reduce((a,x)=>a+x.stock,0)),'หน่วยรวมทุกประเภท','🧮','green')}${stat('Lot ใกล้หมดอายุ','1','โปรดตรวจสอบก่อนจ่าย','⌛','pink')}</div><div class="card"><div class="card-title"><div><h3>📦 รายการยาและเวชภัณฑ์</h3><p>Minimum stock / Lot / Expiry date</p></div><input class="input" style="width:190px" id="drugSearch" placeholder="ค้นหาชื่อยา" oninput="filterDrugs()"></div><div class="table-wrap"><table><thead><tr><th>รหัส / รายการ</th><th>คงเหลือ</th><th>จุดสั่งซื้อ</th><th>Lot / Expiry</th><th>ต้นทุนต่อหน่วย</th><th>สถานะ</th><th></th></tr></thead><tbody id="drugTable">${drugRows()}</tbody></table></div></div><p class="footer-note">ระบบจริงควรบันทึกการเคลื่อนไหวสต็อกทุกครั้ง พร้อมผู้ทำรายการและประวัติการแก้ไข</p>`}
+function drugRows(arr=drugs){return arr.map(d=>`<tr><td><b>${d.name}</b><small style="display:block;color:var(--muted)">${d.code}</small></td><td><b>${d.stock}</b> ${d.unit}<div class="stock-bar ${d.stock<=d.min?'low':''}"><span style="width:${Math.min(100,d.stock/Math.max(d.min*2,1)*100)}%"></span></div></td><td>${d.min} ${d.unit}</td><td>${d.lot}<small style="display:block;color:var(--muted)">${d.expiry}</small></td><td>฿${money(d.cost)}</td><td><span class="badge ${d.stock<=d.min?'warn':'ok'}">${d.stock<=d.min?'ใกล้หมด':'ปกติ'}</span></td><td><button class="action-link" onclick="adjustStock('${d.code}')">ปรับยอด</button></td></tr>`).join('')}
+function filterDrugs(){const q=document.getElementById('drugSearch').value.toLowerCase();document.getElementById('drugTable').innerHTML=drugRows(drugs.filter(d=>(d.name+d.code).toLowerCase().includes(q)))}
+function openStockModal(){showModal('รับยา / เวชภัณฑ์เข้าคลัง',`<form onsubmit="receiveStock(event)"><div class="field"><label>เลือกรายการยา</label><select name="code">${drugs.map(d=>`<option value="${d.code}">${d.name}</option>`).join('')}</select></div><div class="form-grid"><div class="field"><label>จำนวนรับเข้า</label><input name="qty" type="number" min="1" required></div><div class="field"><label>Lot number</label><input name="lot" placeholder="เลขที่ Lot"></div><div class="field"><label>วันหมดอายุ</label><input name="expiry" type="date"></div><div class="field"><label>ต้นทุนต่อหน่วย (บาท)</label><input name="cost" type="number" min="0" step="0.01"></div></div><div class="notice">ระบบจริงควรตรวจสอบใบส่งของ เลข Lot และวันหมดอายุก่อนรับเข้าคลัง</div><div style="text-align:right;margin-top:14px"><button class="btn">บันทึกรับเข้า</button></div></form>`)}
+function receiveStock(e){e.preventDefault();const f=new FormData(e.target);const d=drugs.find(x=>x.code===f.get('code'));d.stock+=Number(f.get('qty'));if(f.get('lot'))d.lot=f.get('lot');if(f.get('expiry'))d.expiry=new Date(f.get('expiry')).toLocaleDateString('th-TH');if(f.get('cost'))d.cost=Number(f.get('cost'));save();closeModal();render();toast('บันทึกรับยาเข้าคลังแล้ว')}
+function adjustStock(code){const d=drugs.find(x=>x.code===code);showModal('ปรับปรุงยอดคงเหลือ',`<form onsubmit="saveStockAdjust(event,'${code}')"><p class="section-note">${d.name} • ปัจจุบัน ${d.stock} ${d.unit}</p><div class="field"><label>ยอดคงเหลือใหม่</label><input name="stock" type="number" min="0" value="${d.stock}" required></div><div class="field"><label>เหตุผลการปรับยอด</label><input name="reason" required placeholder="ตรวจนับ / ชำรุด / หมดอายุ"></div><button class="btn">บันทึกการปรับยอด</button></form>`)}
+function saveStockAdjust(e,code){e.preventDefault();const f=new FormData(e.target);const d=drugs.find(x=>x.code===code);d.stock=Number(f.get('stock'));save();closeModal();render();toast('ปรับยอดสต็อกแล้ว (ระบบจริงต้องเก็บ Audit log)')}
+function financePage(){const income=transactions.filter(x=>x.type==='รายรับ').reduce((a,x)=>a+x.amount,0),expense=transactions.filter(x=>x.type==='รายจ่าย').reduce((a,x)=>a+x.amount,0),cost=transactions.filter(x=>x.category==='ต้นทุนยา').reduce((a,x)=>a+x.amount,0);return `${pageHead('การเงิน รายรับ รายจ่าย และภาษี','ติดตามกระแสเงินสด ต้นทุน และเอกสารประกอบบัญชี',`<button class="btn" onclick="openTxModal()">＋ บันทึกรายการ</button>`)}<div class="grid stats">${stat('รายรับรวม','฿'+money(income),'จากรายการตัวอย่าง','฿','green')}${stat('รายจ่ายรวม','฿'+money(expense),'ค่าใช้จ่ายทั้งหมด','↗','pink')}${stat('ต้นทุนยา','฿'+money(cost),'ต้นทุนสินค้าคงคลัง','📦','orange')}${stat('ส่วนต่างเบื้องต้น','฿'+money(income-expense),'รายรับ − รายจ่าย','✦')}</div><div class="grid two-col"><section class="card"><div class="card-title"><div><h3>📈 กระแสเงินสด</h3><p>ตัวอย่างข้อมูลรายรับและรายจ่ายรายเดือน</p></div><span class="badge blue">ปี 2569</span></div><div class="mini-chart">${[55,75,48,82,63,90,72].map((v,i)=>`<div class="bar-col"><div class="bar" style="height:${v}%"></div><div class="bar exp" style="height:${Math.max(8,v*.48)}%"></div><small>${['มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][i]}</small></div>`).join('')}</div><div class="split-line"><span>รายรับ</span><b>แท่งสีฟ้า</b></div><div class="split-line"><span>รายจ่าย</span><b>แท่งสีชมพู</b></div></section><section class="card"><div class="card-title"><h3>🧾 สรุปเพื่อจัดเตรียมภาษี</h3><span class="badge warn">ตรวจทานกับนักบัญชี</span></div><div class="split-line"><span>รายรับที่บันทึก</span><b>฿${money(income)}</b></div><div class="split-line"><span>รายจ่ายที่บันทึก</span><b>฿${money(expense)}</b></div><div class="split-line"><span>ผลต่างก่อนปรับปรุง</span><b>฿${money(income-expense)}</b></div><div class="split-line"><span>รายการหัก ณ ที่จ่าย / ภาษีซื้อ</span><b>${transactions.filter(x=>x.tax!=='ไม่ระบุ').length} รายการ</b></div><div class="notice" style="margin-top:12px">ยอดนี้เป็นข้อมูลตัวอย่าง ไม่ใช่การคำนวณภาษีที่ต้องชำระ การคำนวณจริงต้องพิจารณารูปแบบกิจการ ประเภทเงินได้ เอกสาร และข้อกำหนดภาษีที่เกี่ยวข้อง</div></section></div><section class="card" style="margin-top:16px"><div class="card-title"><div><h3>🗂️ บัญชีรายการทางการเงิน</h3><p>ลงรายการรับ-จ่ายและชนิดเอกสารภาษี</p></div><button class="action-link" onclick="downloadCSV()">ส่งออก CSV ↓</button></div><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>ประเภท</th><th>หมวดหมู่</th><th>รายละเอียด</th><th>จำนวนเงิน</th><th>ภาษี / เอกสาร</th></tr></thead><tbody>${transactions.map(t=>`<tr><td>${t.date}</td><td><span class="badge ${t.type==='รายรับ'?'ok':'pink'}">${t.type}</span></td><td>${t.category}</td><td>${t.detail}</td><td><b>฿${money(t.amount)}</b></td><td>${t.tax}</td></tr>`).join('')}</tbody></table></div></section>`}
+function openTxModal(){showModal('บันทึกรายรับ / รายจ่าย',`<form onsubmit="addTx(event)"><div class="form-grid"><div class="field"><label>ประเภท</label><select name="type"><option>รายรับ</option><option>รายจ่าย</option></select></div><div class="field"><label>วันที่</label><input name="date" value="11/12/2569" required></div><div class="field"><label>หมวดหมู่</label><select name="category"><option>ค่าตรวจรักษา</option><option>ค่ายา</option><option>ต้นทุนยา</option><option>ค่าใช้จ่ายดำเนินงาน</option><option>เงินเดือน</option><option>ค่าเช่าสถานที่</option><option>อุปกรณ์การแพทย์</option><option>ภาษี / ค่าธรรมเนียม</option></select></div><div class="field"><label>จำนวนเงิน (บาท)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="field full"><label>รายละเอียด</label><input name="detail" required placeholder="รายละเอียดรายการ"></div><div class="field full"><label>ประเภทภาษี / เอกสาร</label><select name="tax"><option>ไม่ระบุ</option><option>ภาษีซื้อ</option><option>หัก ณ ที่จ่าย</option><option>ภาษีขาย</option><option>ใบกำกับภาษี</option><option>ใบเสร็จรับเงิน</option></select></div></div><div class="notice">กรุณาเก็บใบเสร็จ ใบกำกับภาษี และเอกสารประกอบให้ครบถ้วน</div><div style="text-align:right;margin-top:14px"><button class="btn">บันทึกรายการ</button></div></form>`)}
+function addTx(e){e.preventDefault();const f=new FormData(e.target);transactions.unshift({date:f.get('date'),type:f.get('type'),category:f.get('category'),detail:f.get('detail'),amount:Number(f.get('amount')),tax:f.get('tax')});save();closeModal();render();toast('บันทึกรายการทางการเงินแล้ว')}
+function downloadCSV(){const rows=[['วันที่','ประเภท','หมวดหมู่','รายละเอียด','จำนวนเงิน','ภาษี'],...transactions.map(x=>[x.date,x.type,x.category,x.detail,x.amount,x.tax])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='clinic-finance-demo.csv';a.click();URL.revokeObjectURL(a.href)}
+function adminPage(){return `${pageHead('ตั้งค่าระบบและผู้ใช้งาน','กำหนดบทบาททีมงาน สิทธิ์การเข้าถึง และข้อมูลคลินิก',`<button class="btn" onclick="toast('เพิ่มผู้ใช้งานได้เมื่อเชื่อมระบบ Auth จริง')">＋ เพิ่มผู้ใช้งาน</button>`)}<div class="grid two-col"><section class="card"><div class="card-title"><h3>👩‍⚕️ บทบาทและสิทธิ์การใช้งาน</h3><span class="badge blue">Role-based access</span></div><div class="table-wrap"><table><thead><tr><th>บทบาท</th><th>เวชระเบียน</th><th>สั่งยา</th><th>จ่ายยา</th><th>การเงิน</th></tr></thead><tbody><tr><td><b>แพทย์</b></td><td>อ่าน / เขียน</td><td>อนุมัติ</td><td>อ่าน</td><td>อ่าน</td></tr><tr><td><b>เภสัชกร / ผู้จ่ายยา</b></td><td>อ่านเท่าที่จำเป็น</td><td>อ่าน</td><td>อ่าน / เขียน</td><td>อ่าน</td></tr><tr><td><b>เจ้าหน้าที่</b></td><td>ข้อมูลพื้นฐาน</td><td>ไม่อนุญาต</td><td>ไม่อนุญาต</td><td>ไม่อนุญาต</td></tr><tr><td><b>ผู้ดูแลระบบ</b></td><td>ตามสิทธิ์ที่กำหนด</td><td>ตามสิทธิ์</td><td>ตามสิทธิ์</td><td>จัดการ</td></tr></tbody></table></div><div class="notice blue" style="margin-top:12px">สิทธิ์ในหน้านี้เป็นเพียงแบบออกแบบ ต้อง enforce ที่ Backend และ RLS ไม่ใช่ซ่อนปุ่มใน Browser เท่านั้น</div></section><section class="card"><div class="card-title"><h3>🏥 ข้อมูลคลินิก</h3></div><div class="field"><label>ชื่อสถานพยาบาล</label><input value="คลินิกเวชกรรมแพทย์ยตนา - หมอเพชร"></div><div class="field"><label>ชื่อแพทย์ผู้ดำเนินการ</label><input value="นพ.ยตนา มาพันธ์สุ"></div><div class="field"><label>เลขที่ใบอนุญาตสถานพยาบาล</label><input placeholder="กรอกเลขที่ใบอนุญาต"></div><div class="field"><label>ที่อยู่ / เบอร์โทรศัพท์</label><textarea placeholder="ที่อยู่คลินิกและช่องทางติดต่อ"></textarea></div><button class="btn" onclick="toast('บันทึกการตั้งค่าในต้นแบบแล้ว')">บันทึกการตั้งค่า</button></section></div><section class="card" style="margin-top:16px"><div class="card-title"><h3>🛡️ ความปลอดภัยและ Audit log</h3><span class="badge warn">ต้องพัฒนาในระบบจริง</span></div><div class="list"><div class="split-line"><span>ประวัติการเปิดดู / แก้ไขเวชระเบียน</span><b>ควรบันทึกทุกครั้ง</b></div><div class="split-line"><span>บันทึกผู้แก้ไข วันเวลา และค่าเดิม/ค่าใหม่</span><b>Audit trail</b></div><div class="split-line"><span>สำรองฐานข้อมูลและทดสอบกู้คืน</span><b>กำหนดรอบเวลา</b></div><div class="split-line"><span>กำหนด Session timeout และ MFA</span><b>ตามนโยบายคลินิก</b></div><div class="split-line"><span>จำกัดสิทธิ์ตามหน้าที่ / Least privilege</span><b>จำเป็น</b></div></div></section>`}
+function render(){const c=document.getElementById('content');const pages={dashboard,patients:patientsPage,clinical:clinicalPage,orders:ordersPage,pharmacy:pharmacyPage,inventory:inventoryPage,finance:financePage,admin:adminPage};c.innerHTML=pages[currentPage]();}
+function showModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('closeModal').onclick=closeModal;document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.getElementById('globalSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){go('patients');setTimeout(()=>{document.getElementById('patientSearch').value=e.target.value;filterPatients()},30)}});
+petalAnimation();render();
+</script>
 </body>
 </html>
